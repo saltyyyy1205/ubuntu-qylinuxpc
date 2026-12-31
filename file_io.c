@@ -1,5 +1,38 @@
 #include <stdio.h>
 #include "student.h"
+#include <ctype.h>
+
+static int is_blank_line(const char *line)
+{
+    int i = 0;
+
+    while (line[i] != '\0') {
+        if (!isspace((unsigned char)line[i]))
+            return 0;
+        i++;
+    }
+    return 1;
+}
+
+int count_nonempty_lines(const char *filename)
+{
+    FILE *fp;
+    char line[256];
+    int count = 0;
+
+    fp = fopen(filename, "r");
+    if (fp == NULL)
+        return -1;
+
+    while (fgets(line, sizeof(line), fp) != NULL) {
+        if (!is_blank_line(line))
+            count++;
+    }
+
+    fclose(fp);
+    return count;
+}
+
 
 int read_students(const char *filename, Student *students, int max_count)
 {
@@ -18,7 +51,7 @@ int read_students(const char *filename, Student *students, int max_count)
 
     while (fgets(line, sizeof(line), fp) != NULL) {
         line_no++;
-        if (line[0] == '\n' || line[0] == '\r' || line[0] == '\0')
+        if (is_blank_line(line))
             continue;
 
         if (count >= max_count) {
